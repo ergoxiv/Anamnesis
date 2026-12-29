@@ -1,4 +1,4 @@
-﻿// © Anamnesis.
+// © Anamnesis.
 // Licensed under the MIT license.
 
 namespace Anamnesis.Files;
@@ -549,7 +549,7 @@ public class CharacterFile : JsonFileBase
 				actor.ModelObject.ExtendedAppearance.MuscleTone = this.MuscleTone ?? actor.ModelObject.ExtendedAppearance.MuscleTone;
 				actor.Transparency = this.Transparency ?? actor.Transparency;
 
-				if (Float.IsValid(this.HeightMultiplier))
+				if (this.HeightMultiplier.IsValid())
 					actor.ModelObject.Height = this.HeightMultiplier ?? actor.ModelObject.Height;
 
 				if (actor.ModelObject.Bust?.Scale != null && this.BustScale.IsValid())

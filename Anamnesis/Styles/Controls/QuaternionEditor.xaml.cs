@@ -1,10 +1,10 @@
-﻿// © Anamnesis.
+// © Anamnesis.
 // Licensed under the MIT license.
 
 namespace Anamnesis.Styles.Controls;
 
+using Anamnesis.Core.Extensions;
 using Anamnesis.Keyboard;
-using Anamnesis.Memory;
 using Anamnesis.Services;
 using PropertyChanged;
 using System;
@@ -469,9 +469,9 @@ public partial class QuaternionEditor : UserControl, INotifyPropertyChanged
 			return false;
 
 		CmVector euler = this.Euler;
-		euler.X = Float.Wrap(euler.X + (float)x, 0, 360);
-		euler.Y = Float.Wrap(euler.Y + (float)y, 0, 360);
-		euler.Z = Float.Wrap(euler.Z + (float)z, 0, 360);
+		euler.X = (euler.X + (float)x).Wrap(0, 360);
+		euler.Y = (euler.Y + (float)y).Wrap(0, 360);
+		euler.Z = (euler.Z + (float)z).Wrap(0, 360);
 		this.Euler = euler;
 
 		return true;

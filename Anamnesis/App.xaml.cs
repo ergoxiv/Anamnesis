@@ -1,4 +1,4 @@
-﻿// © Anamnesis.
+// © Anamnesis.
 // Licensed under the MIT license.
 
 namespace Anamnesis;
@@ -45,10 +45,16 @@ public partial class App : Application
 
 		base.OnStartup(e);
 
+#if DEBUG
+		// Temporary test window for the color wheel development
+		this.MainWindow = new ColorWheelTestWindow();
+		this.MainWindow.Show();
+#else
 		this.MainWindow = new SplashWindow();
 		this.MainWindow.Show();
 
 		Task.Run(this.Start);
+#endif
 	}
 
 	protected override void OnExit(ExitEventArgs e)
