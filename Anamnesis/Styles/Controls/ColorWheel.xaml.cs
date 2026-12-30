@@ -33,7 +33,7 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 	/// <summary>
 	/// Resolution (width/height in pixels) of the generated hue wheel texture.
 	/// </summary>
-	private const int WHEEL_TEXTURE_SIZE = 256;
+	private const int WHEEL_TEXTURE_SIZE = 512;
 
 	/// <summary>
 	/// Squared distance threshold around the wheel center to avoid undefined angles.
@@ -401,10 +401,8 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 
 		if (this.SvSquare.ActualWidth > 0 && this.SvSquare.ActualHeight > 0)
 		{
-			double x = this.hsvColor.S * this.SvSquare.ActualWidth;
-			double y = (1.0 - this.hsvColor.V) * this.SvSquare.ActualHeight;
-			Canvas.SetLeft(this.SvSquareCursor, x - (this.SvSquareCursor.ActualWidth / 2.0));
-			Canvas.SetTop(this.SvSquareCursor, y - (this.SvSquareCursor.ActualHeight / 2.0));
+			this.SvSquareCursorTransform.X = this.hsvColor.S * this.SvSquare.ActualWidth;
+			this.SvSquareCursorTransform.Y = (1.0 - this.hsvColor.V) * this.SvSquare.ActualHeight;
 		}
 
 		Color selectedRgb = this.rgbColor.ToWpfColor();

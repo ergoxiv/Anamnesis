@@ -7,19 +7,21 @@
 			 mc:Ignorable="d"
 			 d:DesignHeight="800"
 			 d:DesignWidth="400"
+			 UseLayoutRounding="True"
+			 TextOptions.TextFormattingMode="Display"
+			 TextOptions.TextRenderingMode="Auto"
 			 Loaded="OnLoaded">
 	<Grid x:Name="Layout">
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="Auto"/>
-			<RowDefinition Height="*"/>
+			<RowDefinition Height="Auto"/>
 		</Grid.RowDefinitions>
 
-		<Viewbox Grid.Row="0">
+		<Viewbox Grid.Row="0" UseLayoutRounding="False">
 			<Grid x:Name="WheelSelector" Height="150" Width="150" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
-				<Border Height="76" Width="76" BorderBrush="Black" BorderThickness="1" Background="Transparent">
-					<Grid x:Name="SvSquare" UseLayoutRounding="True" SnapsToDevicePixels="True"
-						  MouseLeftButtonDown="OnSvSquareMouseLeftButtonDown" MouseMove="OnSvSquareMouseMove" MouseLeftButtonUp="OnSvSquareMouseLeftButtonUp" LostMouseCapture="OnSvSquareLostMouseCapture">
+				<Border Height="76" Width="76" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" Background="Transparent" SnapsToDevicePixels="True">
+					<Grid x:Name="SvSquare" MouseLeftButtonDown="OnSvSquareMouseLeftButtonDown" MouseMove="OnSvSquareMouseMove" MouseLeftButtonUp="OnSvSquareMouseLeftButtonUp" LostMouseCapture="OnSvSquareLostMouseCapture">
 						<Rectangle Fill="{Binding PureHueBrush, Mode=OneWay}"/>
 						<Rectangle>
 							<Rectangle.Fill>
@@ -37,16 +39,27 @@
 								</LinearGradientBrush>
 							</Rectangle.Fill>
 						</Rectangle>
-						<Canvas IsHitTestVisible="False" ClipToBounds="False" UseLayoutRounding="False">
-							<Grid x:Name="SvSquareCursor" Width="6" Height="6" Canvas.Left="-3" Canvas.Top="-3">
-								<Ellipse Stroke="White" StrokeThickness="1.3" Fill="Transparent"/>
-								<Ellipse Stroke="Black" StrokeThickness="0.6" Fill="Transparent"/>
+						<Canvas IsHitTestVisible="False" ClipToBounds="False" UseLayoutRounding="False" SnapsToDevicePixels="False">
+							<Grid x:Name="SvSquareCursor" Width="5.2" Height="5.2" Canvas.Left="-2.6" Canvas.Top="-2.6">
+								<Grid.RenderTransform>
+									<TranslateTransform x:Name="SvSquareCursorTransform"/>
+								</Grid.RenderTransform>
+								<Path Stroke="#CC000000" StrokeThickness="0.55" Fill="Transparent">
+									<Path.Data>
+										<EllipseGeometry Center="2.6,2.6" RadiusX="2.3" RadiusY="2.3"/>
+									</Path.Data>
+								</Path>
+								<Path Stroke="White" StrokeThickness="0.55" Fill="Transparent">
+									<Path.Data>
+										<EllipseGeometry Center="2.6,2.6" RadiusX="1.85" RadiusY="1.85"/>
+									</Path.Data>
+								</Path>
 							</Grid>
 						</Canvas>
 					</Grid>
 				</Border>
 
-				<Path x:Name="HueRing" Stroke="Black" StrokeThickness="0.5" Fill="{x:Static local:ColorWheel.WheelBrush}"
+				<Path x:Name="HueRing" Stroke="{DynamicResource MaterialDesignDivider}" StrokeThickness="0.5" RenderOptions.BitmapScalingMode="HighQuality" Fill="{x:Static local:ColorWheel.WheelBrush}"
 					  MouseLeftButtonDown="OnHueRingMouseLeftButtonDown" MouseMove="OnHueRingMouseMove" MouseLeftButtonUp="OnHueRingMouseLeftButtonUp" LostMouseCapture="OnHueRingLostMouseCapture">
 					<Path.Data>
 						<GeometryGroup FillRule="EvenOdd">
@@ -56,120 +69,135 @@
 					</Path.Data>
 				</Path>
 
-				<Canvas IsHitTestVisible="False" ClipToBounds="False" UseLayoutRounding="False" RenderTransformOrigin="0.5,0.5">
+				<Canvas IsHitTestVisible="False" ClipToBounds="False" UseLayoutRounding="False" SnapsToDevicePixels="False" RenderTransformOrigin="0.5,0.5">
 					<Canvas.RenderTransform>
 						<RotateTransform x:Name="HueRingCursorRotation" Angle="0"/>
 					</Canvas.RenderTransform>
-					<Grid Width="4.5" Height="11" Canvas.Left="72.75" Canvas.Top="4.5">
-						<Rectangle Stroke="White" StrokeThickness="1.3" Fill="Transparent"/>
-						<Rectangle Stroke="Black" StrokeThickness="0.6" Fill="Transparent"/>
+					<Grid Width="5" Height="11.4" Canvas.Left="72.5" Canvas.Top="4.3">
+						<Rectangle RadiusX="0.8" RadiusY="0.8" Stroke="#CC000000" StrokeThickness="1.35" Fill="Transparent"/>
+						<Rectangle Width="3.8" Height="10.2" RadiusX="0.2" RadiusY="0.2" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="White" StrokeThickness="0.65" Fill="Transparent"/>
 					</Grid>
 				</Canvas>
 			</Grid>
 		</Viewbox>
 
-		<TabControl Grid.Row="1" TabStripPlacement="Left" HorizontalContentAlignment="Stretch">
-			<TabControl.Resources>
-				<Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
-					<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-					<Setter Property="VerticalContentAlignment" Value="Center"/>
-					<Setter Property="HeaderTemplate">
-						<Setter.Value>
-							<DataTemplate>
-								<ContentPresenter Content="{Binding}">
-									<ContentPresenter.LayoutTransform>
-										<RotateTransform Angle="270"/>
-									</ContentPresenter.LayoutTransform>
-								</ContentPresenter>
-							</DataTemplate>
-						</Setter.Value>
-					</Setter>
-				</Style>
-			</TabControl.Resources>
+		<Border Grid.Row="1" Style="{DynamicResource Panel}" Margin="6,4" Padding="2">
+			<TabControl Background="Transparent" TabStripPlacement="Left" HorizontalContentAlignment="Stretch">
+				<TabControl.Resources>
+					<Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+						<Setter Property="Height" Value="34"/>
+						<Setter Property="Width" Value="26"/>
+						<Setter Property="FontSize" Value="11.5"/>
+						<Setter Property="FontWeight" Value="Medium"/>
+						<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+						<Setter Property="VerticalContentAlignment" Value="Center"/>
+						<Setter Property="HeaderTemplate">
+							<Setter.Value>
+								<DataTemplate>
+									<ContentPresenter Content="{Binding}" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="Grayscale">
+										<ContentPresenter.LayoutTransform>
+											<RotateTransform Angle="270"/>
+										</ContentPresenter.LayoutTransform>
+									</ContentPresenter>
+								</DataTemplate>
+							</Setter.Value>
+						</Setter>
+					</Style>
+				</TabControl.Resources>
 
-			<TabItem Header="HSV">
-				<Grid Margin="6,4">
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="18"/>
-						<ColumnDefinition Width="*"/>
-						<ColumnDefinition Width="38"/>
-					</Grid.ColumnDefinitions>
-					<Grid.RowDefinitions>
-						<RowDefinition Height="Auto"/>
-						<RowDefinition Height="Auto"/>
-						<RowDefinition Height="Auto"/>
-					</Grid.RowDefinitions>
+				<TabItem Header="HSV">
+					<Grid Margin="6,4">
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="16"/>
+							<ColumnDefinition Width="*"/>
+							<ColumnDefinition Width="38"/>
+						</Grid.ColumnDefinitions>
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto"/>
+							<RowDefinition Height="Auto"/>
+							<RowDefinition Height="Auto"/>
+						</Grid.RowDefinitions>
 
-					<TextBlock Grid.Row="0" Grid.Column="0" Text="H" VerticalAlignment="Top"/>
-					<Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="359" Value="{Binding Hue, Mode=TwoWay}" Background="{x:Static local:ColorWheel.HueSliderBrush}" Margin="0,0,0,5"/>
-					<TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Hue, Mode=OneWay, StringFormat={}{0:0}°}" VerticalAlignment="Top" HorizontalAlignment="Right"/>
+						<TextBlock Grid.Row="0" Grid.Column="0" Text="H" Style="{StaticResource Header}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+						<Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="359" Value="{Binding Hue, Mode=TwoWay}" Background="{x:Static local:ColorWheel.HueSliderBrush}" Margin="0,0,0,5"/>
+						<TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Hue, Mode=OneWay, StringFormat={}{0:0}°}" Style="{StaticResource Body}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,0"/>
 
-					<TextBlock Grid.Row="1" Grid.Column="0" Text="S" VerticalAlignment="Top"/>
-					<Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="100" Value="{Binding HsvSaturation, Mode=TwoWay}" Background="{Binding HsvSaturationSliderBrush, Mode=OneWay}" Margin="0,0,0,5"/>
-					<TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding HsvSaturation, Mode=OneWay, StringFormat={}{0:0}%}" VerticalAlignment="Top" HorizontalAlignment="Right"/>
+						<TextBlock Grid.Row="1" Grid.Column="0" Text="S" Style="{StaticResource Header}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+						<Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="100" Value="{Binding HsvSaturation, Mode=TwoWay}" Background="{Binding HsvSaturationSliderBrush, Mode=OneWay}" Margin="0,0,0,5"/>
+						<TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding HsvSaturation, Mode=OneWay, StringFormat={}{0:0}%}" Style="{StaticResource Body}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,0"/>
 
-					<TextBlock Grid.Row="2" Grid.Column="0" Text="V" VerticalAlignment="Top"/>
-					<Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="100" Value="{Binding HsvValue, Mode=TwoWay}" Background="{Binding HsvValueSliderBrush, Mode=OneWay}" Margin="0,0,0,5"/>
-					<TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding HsvValue, Mode=OneWay, StringFormat={}{0:0}%}" VerticalAlignment="Top" HorizontalAlignment="Right"/>
-				</Grid>
-			</TabItem>
-			<TabItem Header="HSL">
-				<Grid Margin="6,4">
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="18"/>
-						<ColumnDefinition Width="*"/>
-						<ColumnDefinition Width="38"/>
-					</Grid.ColumnDefinitions>
-					<Grid.RowDefinitions>
-						<RowDefinition Height="Auto"/>
-						<RowDefinition Height="Auto"/>
-						<RowDefinition Height="Auto"/>
-					</Grid.RowDefinitions>
+						<TextBlock Grid.Row="2" Grid.Column="0" Text="V" Style="{StaticResource Header}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+						<Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="100" Value="{Binding HsvValue, Mode=TwoWay}" Background="{Binding HsvValueSliderBrush, Mode=OneWay}"/>
+						<TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding HsvValue, Mode=OneWay, StringFormat={}{0:0}%}" Style="{StaticResource Body}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,0"/>
+					</Grid>
+				</TabItem>
+				<TabItem Header="HSL">
+					<Grid Margin="6,4">
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="16"/>
+							<ColumnDefinition Width="*"/>
+							<ColumnDefinition Width="38"/>
+						</Grid.ColumnDefinitions>
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto"/>
+							<RowDefinition Height="Auto"/>
+							<RowDefinition Height="Auto"/>
+						</Grid.RowDefinitions>
 
-					<TextBlock Grid.Row="0" Grid.Column="0" Text="H" VerticalAlignment="Top"/>
-					<Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="359" Value="{Binding Hue, Mode=TwoWay}" Background="{x:Static local:ColorWheel.HueSliderBrush}" Margin="0,0,0,5"/>
-					<TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Hue, Mode=OneWay, StringFormat={}{0:0}°}" VerticalAlignment="Top" HorizontalAlignment="Right"/>
+						<TextBlock Grid.Row="0" Grid.Column="0" Text="H" Style="{StaticResource Header}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+						<Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="359" Value="{Binding Hue, Mode=TwoWay}" Background="{x:Static local:ColorWheel.HueSliderBrush}" Margin="0,0,0,5"/>
+						<TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Hue, Mode=OneWay, StringFormat={}{0:0}°}" Style="{StaticResource Body}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,0"/>
 
-					<TextBlock Grid.Row="1" Grid.Column="0" Text="S" VerticalAlignment="Top"/>
-					<Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="100" Value="{Binding HslSaturation, Mode=TwoWay}" Background="{Binding HslSaturationSliderBrush, Mode=OneWay}" Margin="0,0,0,5"/>
-					<TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding HslSaturation, Mode=OneWay, StringFormat={}{0:0}%}" VerticalAlignment="Top" HorizontalAlignment="Right"/>
+						<TextBlock Grid.Row="1" Grid.Column="0" Text="S" Style="{StaticResource Header}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+						<Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="100" Value="{Binding HslSaturation, Mode=TwoWay}" Background="{Binding HslSaturationSliderBrush, Mode=OneWay}" Margin="0,0,0,5"/>
+						<TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding HslSaturation, Mode=OneWay, StringFormat={}{0:0}%}" Style="{StaticResource Body}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,0"/>
 
-					<TextBlock Grid.Row="2" Grid.Column="0" Text="L" VerticalAlignment="Top"/>
-					<Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="100" Value="{Binding HslLightness, Mode=TwoWay}" Background="{Binding HslLightnessSliderBrush, Mode=OneWay}" Margin="0,0,0,5"/>
-					<TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding HslLightness, Mode=OneWay, StringFormat={}{0:0}%}" VerticalAlignment="Top" HorizontalAlignment="Right"/>
-				</Grid>
-			</TabItem>
-			<TabItem Header="RGB">
-				<Grid Margin="6,4">
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="18"/>
-						<ColumnDefinition Width="*"/>
-						<ColumnDefinition Width="38"/>
-					</Grid.ColumnDefinitions>
-					<Grid.RowDefinitions>
-						<RowDefinition Height="Auto"/>
-						<RowDefinition Height="Auto"/>
-						<RowDefinition Height="Auto"/>
-					</Grid.RowDefinitions>
+						<TextBlock Grid.Row="2" Grid.Column="0" Text="L" Style="{StaticResource Header}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+						<Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="100" Value="{Binding HslLightness, Mode=TwoWay}" Background="{Binding HslLightnessSliderBrush, Mode=OneWay}"/>
+						<TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding HslLightness, Mode=OneWay, StringFormat={}{0:0}%}" Style="{StaticResource Body}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,0"/>
+					</Grid>
+				</TabItem>
+				<TabItem Header="RGB">
+					<Grid Margin="6,4">
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="16"/>
+							<ColumnDefinition Width="*"/>
+							<ColumnDefinition Width="38"/>
+						</Grid.ColumnDefinitions>
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto"/>
+							<RowDefinition Height="Auto"/>
+							<RowDefinition Height="Auto"/>
+						</Grid.RowDefinitions>
 
-					<TextBlock Grid.Row="0" Grid.Column="0" Text="R" VerticalAlignment="Top"/>
-					<Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="255" Value="{Binding RgbR, Mode=TwoWay}" Background="{Binding RgbRedSliderBrush, Mode=OneWay}" Margin="0,0,0,5"/>
-					<TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding RgbR, Mode=OneWay, StringFormat={}{0:0}}" VerticalAlignment="Top" HorizontalAlignment="Right"/>
+						<TextBlock Grid.Row="0" Grid.Column="0" Text="R" Style="{StaticResource Header}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+						<Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="255" Value="{Binding RgbR, Mode=TwoWay}" Background="{Binding RgbRedSliderBrush, Mode=OneWay}" Margin="0,0,0,5"/>
+						<TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding RgbR, Mode=OneWay, StringFormat={}{0:0}}" Style="{StaticResource Body}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,0"/>
 
-					<TextBlock Grid.Row="1" Grid.Column="0" Text="G" VerticalAlignment="Top"/>
-					<Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="255" Value="{Binding RgbG, Mode=TwoWay}" Background="{Binding RgbGreenSliderBrush, Mode=OneWay}" Margin="0,0,0,5"/>
-					<TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding RgbG, Mode=OneWay, StringFormat={}{0:0}}" VerticalAlignment="Top" HorizontalAlignment="Right"/>
+						<TextBlock Grid.Row="1" Grid.Column="0" Text="G" Style="{StaticResource Header}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+						<Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="255" Value="{Binding RgbG, Mode=TwoWay}" Background="{Binding RgbGreenSliderBrush, Mode=OneWay}" Margin="0,0,0,5"/>
+						<TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding RgbG, Mode=OneWay, StringFormat={}{0:0}}" Style="{StaticResource Body}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,0"/>
 
-					<TextBlock Grid.Row="2" Grid.Column="0" Text="B" VerticalAlignment="Top"/>
-					<Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="255" Value="{Binding RgbB, Mode=TwoWay}" Background="{Binding RgbBlueSliderBrush, Mode=OneWay}" Margin="0,0,0,5"/>
-					<TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding RgbB, Mode=OneWay, StringFormat={}{0:0}}" VerticalAlignment="Top" HorizontalAlignment="Right"/>
-				</Grid>
-			</TabItem>
-		</TabControl>
+						<TextBlock Grid.Row="2" Grid.Column="0" Text="B" Style="{StaticResource Header}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+						<Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource ColorChannelSliderStyle}" Minimum="0" Maximum="255" Value="{Binding RgbB, Mode=TwoWay}" Background="{Binding RgbBlueSliderBrush, Mode=OneWay}"/>
+						<TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding RgbB, Mode=OneWay, StringFormat={}{0:0}}" Style="{StaticResource Body}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,0"/>
+					</Grid>
+				</TabItem>
+			</TabControl>
+		</Border>
 
-		<StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,4">
-			<Border Height="20" Width="20" BorderBrush="#FF333333" BorderThickness="1" Margin="0,0,6,0" Background="{Binding SelectedColorBrush, Mode=OneWay}"/>
-			<TextBox Text="{Binding Hex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignTextBox}" LostFocus="OnHexTextBoxLostFocus"/>
-		</StackPanel>
+		<Border Grid.Row="2" Style="{DynamicResource Panel}" Margin="6,2,6,6" Padding="8,6">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto"/>
+					<ColumnDefinition Width="Auto"/>
+					<ColumnDefinition Width="*"/>
+				</Grid.ColumnDefinitions>
+
+				<Border Grid.Column="0" Height="22" Width="28" CornerRadius="2" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" Margin="0,0,10,0" Background="{Binding SelectedColorBrush, Mode=OneWay}"/>
+				<TextBlock Grid.Column="1" Text="HEX" Style="{StaticResource Header}" Margin="0,0,8,0"/>
+				<TextBox Grid.Column="2" Text="{Binding Hex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource AnaCompactTextBox}" MaxLength="9" LostFocus="OnHexTextBoxLostFocus"/>
+			</Grid>
+		</Border>
 	</Grid>
 </UserControl>

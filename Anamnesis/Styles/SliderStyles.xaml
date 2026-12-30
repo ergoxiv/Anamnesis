@@ -23,16 +23,25 @@
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type Thumb}">
-					<Grid Background="Transparent">
-						<Path Data="M 1,6 L 5,1.5 L 9,6"
+					<Grid Background="Transparent" UseLayoutRounding="False">
+						<Path x:Name="Caret"
+							  Data="M 1,6 L 5,1.5 L 9,6"
 							  VerticalAlignment="Bottom"
 							  Margin="0,0,0,1"
-							  Stroke="{DynamicResource MaterialDesignBody}"
+							  Stroke="{DynamicResource MaterialDesignBodyLight}"
 							  StrokeThickness="1.5"
 							  StrokeStartLineCap="Round"
 							  StrokeEndLineCap="Round"
 							  StrokeLineJoin="Round"/>
 					</Grid>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="Caret" Property="Stroke" Value="{DynamicResource PrimaryHueMidBrush}"/>
+						</Trigger>
+						<Trigger Property="IsDragging" Value="True">
+							<Setter TargetName="Caret" Property="Stroke" Value="{DynamicResource PrimaryHueMidBrush}"/>
+						</Trigger>
+					</ControlTemplate.Triggers>
 				</ControlTemplate>
 			</Setter.Value>
 		</Setter>
@@ -49,13 +58,15 @@
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type Slider}">
-					<Grid Background="Transparent">
+					<Grid x:Name="Root" Background="Transparent">
 						<!-- Half-thumb horizontal margin (5px) aligns the caret tip with the min/max rail edges -->
 						<Border Height="11"
 								Margin="5,2,5,0"
 								VerticalAlignment="Top"
-								BorderBrush="{DynamicResource MaterialDesignBody}"
+								CornerRadius="2"
+								BorderBrush="{DynamicResource MaterialDesignDivider}"
 								BorderThickness="1"
+								SnapsToDevicePixels="True"
 								Background="{TemplateBinding Background}"/>
 
 						<Track x:Name="PART_Track">
@@ -70,6 +81,11 @@
 							</Track.Thumb>
 						</Track>
 					</Grid>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter TargetName="Root" Property="Opacity" Value="0.4"/>
+						</Trigger>
+					</ControlTemplate.Triggers>
 				</ControlTemplate>
 			</Setter.Value>
 		</Setter>
