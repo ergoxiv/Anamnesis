@@ -50,8 +50,7 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 	private ColorUtils.RgbColor rgbColor = new(1, 0, 0);
 
 	private string hexText = "#FF0000";
-	private bool isSvSquareCursorDragging = false;
-	private bool isHueRingCursorDragging = false;
+	private ColorUtils.RgbColor? hexEditInitialColor;
 	private bool isUpdating = false;
 
 	static ColorWheel()
@@ -263,7 +262,7 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 	}
 
 	/// <summary>Sets the selected color from HSL.</summary>
-	/// /// <remarks>Hue is preserved for achromatic colors.</remarks>
+	/// <remarks>Hue is preserved for achromatic colors.</remarks>
 	public void SetFromHsl(ColorUtils.HslColor color)
 	{
 		if (this.isUpdating)
@@ -385,6 +384,12 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 
 	private static void OnValueChanged(ColorWheel sender, ColorUtils.RgbColor color) => sender.SetFromRgb(color);
 
+	private static void ClearFocus(DependencyObject element)
+	{
+		FocusManager.SetFocusedElement(FocusManager.GetFocusScope(element), null);
+		Keyboard.ClearFocus();
+	}
+
 	private void CommitColorUpdate()
 	{
 		this.Value = this.rgbColor;
@@ -397,7 +402,7 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 	private void UpdateVisuals()
 	{
 		this.HueRingCursorRotation.Angle = (this.hsvColor.H - HUE_ANGLE_OFFSET_DEG + 90.0).Wrap(0, 360);
-		this.UpdatePureHue(this.hsvColor.H);
+		this.PureHueBrush.Color = new ColorUtils.HsvColor(this.hsvColor.H, 1.0, 1.0).ToRgb().ToWpfColor();
 
 		if (this.SvSquare.ActualWidth > 0 && this.SvSquare.ActualHeight > 0)
 		{
@@ -409,12 +414,6 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 		this.SelectedColorBrush.Color = selectedRgb;
 
 		this.UpdateSliderGradients(selectedRgb);
-	}
-
-	private void UpdatePureHue(double hue)
-	{
-		var pureHue = new ColorUtils.HsvColor(hue, 1.0, 1.0).ToRgb();
-		this.PureHueBrush.Color = pureHue.ToWpfColor();
 	}
 
 	private void UpdateSliderGradients(Color selectedRgb)
@@ -489,7 +488,7 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 
 	private void OnSvSquareMouseMove(object sender, MouseEventArgs e)
 	{
-		if (!this.isSvSquareCursorDragging)
+		if (!this.SvSquare.IsMouseCaptured)
 			return;
 
 		this.UpdateSvFromPoint(e.GetPosition(this.SvSquare));
@@ -497,10 +496,8 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 
 	private void OnSvSquareMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
 	{
-		var element = (UIElement)sender;
-		if (element.CaptureMouse())
+		if (this.SvSquare.CaptureMouse())
 		{
-			this.isSvSquareCursorDragging = true;
 			this.UpdateSvFromPoint(e.GetPosition(this.SvSquare));
 			e.Handled = true;
 		}
@@ -508,23 +505,16 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 
 	private void OnSvSquareMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
 	{
-		var element = (UIElement)sender;
-		if (element.IsMouseCaptured)
+		if (this.SvSquare.IsMouseCaptured)
 		{
-			this.isSvSquareCursorDragging = false;
-			element.ReleaseMouseCapture();
+			this.SvSquare.ReleaseMouseCapture();
 			e.Handled = true;
 		}
 	}
 
-	private void OnSvSquareLostMouseCapture(object sender, MouseEventArgs e)
-	{
-		this.isSvSquareCursorDragging = false;
-	}
-
 	private void OnHueRingMouseMove(object sender, MouseEventArgs e)
 	{
-		if (!this.isHueRingCursorDragging)
+		if (!((UIElement)sender).IsMouseCaptured)
 			return;
 
 		this.UpdateHueFromPoint(e.GetPosition(this.WheelSelector));
@@ -535,7 +525,6 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 		var element = (UIElement)sender;
 		if (element.CaptureMouse())
 		{
-			this.isHueRingCursorDragging = true;
 			this.UpdateHueFromPoint(e.GetPosition(this.WheelSelector));
 			e.Handled = true;
 		}
@@ -546,20 +535,69 @@ public partial class ColorWheel : UserControl, INotifyPropertyChanged
 		var element = (UIElement)sender;
 		if (element.IsMouseCaptured)
 		{
-			this.isHueRingCursorDragging = false;
 			element.ReleaseMouseCapture();
 			e.Handled = true;
 		}
 	}
 
-	private void OnHueRingLostMouseCapture(object sender, MouseEventArgs e)
+	private void OnHexTextBoxGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
 	{
-		this.isHueRingCursorDragging = false;
+		this.hexEditInitialColor = this.rgbColor;
+		this.Dispatcher.InvokeAsync(this.HexTextBox.SelectAll);
 	}
 
-	private void OnHexTextBoxLostFocus(object sender, RoutedEventArgs e)
+	private void OnHexTextBoxLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
 	{
+		this.hexEditInitialColor = null;
 		this.hexText = this.rgbColor.ToHex();
 		this.OnPropertyChanged(nameof(this.Hex));
+	}
+
+	private void OnHexTextBoxPreviewKeyDown(object sender, KeyEventArgs e)
+	{
+		if (e.Key == Key.Return)
+		{
+			if (ColorUtils.TryHexToRgb(this.hexText, out ColorUtils.RgbColor? color))
+			{
+				this.SetFromRgb(color.Value);
+			}
+
+			ClearFocus(this.HexTextBox);
+			e.Handled = true;
+		}
+		else if (e.Key == Key.Escape)
+		{
+			if (this.hexEditInitialColor.HasValue)
+			{
+				this.SetFromRgb(this.hexEditInitialColor.Value);
+			}
+
+			ClearFocus(this.HexTextBox);
+			e.Handled = true;
+		}
+	}
+
+	private void OnCopyHexClick(object sender, RoutedEventArgs e)
+	{
+		ClipboardUtility.CopyToClipboard(this.rgbColor.ToHex());
+	}
+
+	private void OnPasteHexClick(object sender, RoutedEventArgs e)
+	{
+		try
+		{
+			if (!Clipboard.ContainsText())
+				return;
+
+			string text = Clipboard.GetText();
+			if (ColorUtils.TryHexToRgb(text, out ColorUtils.RgbColor? color))
+			{
+				this.SetFromRgb(color.Value);
+			}
+		}
+		catch (Exception)
+		{
+			// Ignore transient Windows clipboard errors
+		}
 	}
 }

@@ -1,45 +1,62 @@
-﻿<UserControl x:Class="Anamnesis.Actor.Views.FxivColorSelectorDrawer"
+<UserControl x:Class="Anamnesis.Actor.Views.FxivColorSelectorDrawer"
 			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:ana="clr-namespace:Anamnesis"
 			 xmlns:controls="clr-namespace:Anamnesis.Styles.Controls"
 			 xmlns:XivToolsWpf="clr-namespace:XivToolsWpf.Controls;assembly=XivToolsWpf"
-			 mc:Ignorable="d" 
-			 d:DesignHeight="450" Width="166">
+			 mc:Ignorable="d"
+			 d:DesignHeight="450"
+			 Width="250">
 
-	<UserControl.Resources>
-		<Style x:Key="ListBoxItemStyle" TargetType="ListBoxItem">
-			<Setter Property="Padding" Value="0"/>
-			<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-			<Setter Property="VerticalContentAlignment" Value="Stretch"/>
-		</Style>
-	</UserControl.Resources>
+	<Grid x:Name="ContentArea" Margin="0">
+		<TabControl Style="{StaticResource AnaTopTabControl}">
+			<TabItem ana:Behaviours.Tooltip="ColorSelector_Tab_Swatches">
+				<TabItem.Header>
+					<XivToolsWpf:IconBlock Icon="Palette" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+				</TabItem.Header>
 
-	<Grid Margin="0, 0, 0, 0" x:Name="ContentArea">
+				<Grid>
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto"/>
+						<RowDefinition/>
+					</Grid.RowDefinitions>
 
-		<Grid.RowDefinitions>
-			<RowDefinition Height="Auto"/>
-			<RowDefinition/>
-		</Grid.RowDefinitions>
+					<XivToolsWpf:NumberBox Grid.Row="0" Value="{Binding Selected}" Margin="10,6,10,0" Buttons="True"/>
 
-		<XivToolsWpf:NumberBox Grid.Row="0" Value="{Binding Selected}" Margin="3,6,3,0" Buttons="True"/>
+					<ListBox Grid.Row="1" Name="List" ItemContainerStyle="{StaticResource AnaColorSwatchItem}" SelectedItem="{Binding SelectedItem}" Margin="9,5">
+						<ListBox.ItemsPanel>
+							<ItemsPanelTemplate>
+								<UniformGrid x:Name="wrapPanel" Columns="8"/>
+							</ItemsPanelTemplate>
+						</ListBox.ItemsPanel>
+						<ListBox.ItemTemplate>
+							<DataTemplate>
+								<Rectangle Margin="0.5" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Fill="{Binding Brush}" RadiusX="4" RadiusY="4">
+									<Rectangle.ToolTip>
+										<TextBlock Text="{Binding Entry.Hex, Mode=OneWay}"/>
+									</Rectangle.ToolTip>
+								</Rectangle>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+				</Grid>
+			</TabItem>
 
-		<ListBox Grid.Row="1" Name="List" ItemContainerStyle="{StaticResource ListBoxItemStyle}" SelectedItem="{Binding SelectedItem}" Margin="3, 0, 2, 4">
-			<ListBox.ItemsPanel>
-				<ItemsPanelTemplate>
-					<UniformGrid x:Name="wrapPanel" Columns="8"/>
-				</ItemsPanelTemplate>
-			</ListBox.ItemsPanel>
-			<ListBox.ItemTemplate>
-				<DataTemplate>
-					<Rectangle Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Fill="{Binding Brush}">
-						<Rectangle.ToolTip>
-							<TextBlock Text="{Binding Entry.Hex, Mode=OneWay}"/>
-						</Rectangle.ToolTip>
-					</Rectangle>
-				</DataTemplate>
-			</ListBox.ItemTemplate>
-		</ListBox>
+			<TabItem ana:Behaviours.Tooltip="ColorSelector_Tab_Wheel">
+				<TabItem.Header>
+					<Path Width="15"
+						  Height="15"
+						  HorizontalAlignment="Center"
+						  VerticalAlignment="Center"
+						  Stretch="Uniform"
+						  Fill="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
+						  Data="F0 M 12,1 A 11,11 0 1,0 12,23 A 11,11 0 1,0 12,1 Z M 12,4.5 A 7.5,7.5 0 1,0 12,19.5 A 7.5,7.5 0 1,0 12,4.5 Z M 8,8 H 16 V 16 H 8 Z"/>
+				</TabItem.Header>
+
+				<controls:ColorWheel VerticalAlignment="Top"/>
+			</TabItem>
+		</TabControl>
 	</Grid>
 </UserControl>

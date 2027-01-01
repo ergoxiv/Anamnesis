@@ -7,7 +7,9 @@
 		<ResourceDictionary>
 			<ResourceDictionary.MergedDictionaries>
 				<ResourceDictionary Source="pack://application:,,,/XivToolsWpf;component/Styles.xaml" />
+				<ResourceDictionary Source="Styles/ListBoxStyles.xaml" />
 				<ResourceDictionary Source="Styles/SliderStyles.xaml" />
+				<ResourceDictionary Source="Styles/TabControlStyles.xaml" />
 			</ResourceDictionary.MergedDictionaries>
 
 			<!-- Custom converters -->

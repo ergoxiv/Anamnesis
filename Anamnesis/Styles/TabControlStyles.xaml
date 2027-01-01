@@ -1,0 +1,149 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+					xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:converters="clr-namespace:XivToolsWpf.Converters;assembly=XivToolsWpf">
+
+	<ResourceDictionary.MergedDictionaries>
+		<ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.TabControl.xaml"/>
+	</ResourceDictionary.MergedDictionaries>
+
+	<converters:MaterialDesignBorderClipConverter x:Key="AnaTabBorderClipConverter"/>
+
+	<Style x:Key="AnaTopTabItem" TargetType="{x:Type TabItem}" BasedOn="{StaticResource MaterialDesignTabItem}">
+		<Setter Property="Height" Value="30"/>
+		<Setter Property="Padding" Value="6,0"/>
+		<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+		<Setter Property="VerticalContentAlignment" Value="Stretch"/>
+	</Style>
+
+	<Style x:Key="AnaTopTabControl" TargetType="{x:Type TabControl}" BasedOn="{StaticResource MaterialDesignUniformTabControl}">
+		<Setter Property="Background" Value="Transparent"/>
+		<Setter Property="md:ColorZoneAssist.Mode" Value="Custom"/>
+		<Setter Property="md:ColorZoneAssist.Background" Value="Transparent"/>
+		<Setter Property="md:ColorZoneAssist.Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
+		<Setter Property="ItemContainerStyle" Value="{StaticResource AnaTopTabItem}"/>
+	</Style>
+
+	<Style x:Key="AnaPanelTabItem" TargetType="{x:Type TabItem}">
+		<Setter Property="MinWidth" Value="0"/>
+		<Setter Property="Height" Value="22"/>
+		<Setter Property="Padding" Value="10,0"/>
+		<Setter Property="FontSize" Value="11"/>
+		<Setter Property="FontWeight" Value="Medium"/>
+		<Setter Property="Background" Value="Transparent"/>
+		<Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource PrimaryHueMidBrush}"/>
+		<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+		<Setter Property="VerticalContentAlignment" Value="Stretch"/>
+		<Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+		<Setter Property="md:RippleAssist.Feedback" Value="{DynamicResource MaterialDesignFlatButtonRipple}"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type TabItem}">
+					<Grid x:Name="Root" Background="Transparent" Cursor="Hand" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+						<Border x:Name="HoverOverlay"
+								Background="{DynamicResource MaterialDesignDataGridRowHoverBackground}"
+								Opacity="0"
+								IsHitTestVisible="False"/>
+
+						<md:Ripple x:Name="ContentSite"
+								   Content="{TemplateBinding Header}"
+								   ContentTemplate="{TemplateBinding HeaderTemplate}"
+								   ContentStringFormat="{TemplateBinding HeaderStringFormat}"
+								   Padding="{TemplateBinding Padding}"
+								   FontSize="{TemplateBinding FontSize}"
+								   FontWeight="{TemplateBinding FontWeight}"
+								   Foreground="{TemplateBinding Foreground}"
+								   HorizontalContentAlignment="Center"
+								   VerticalContentAlignment="Center"
+								   Opacity="0.6"
+								   Focusable="False"
+								   SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+								   TextOptions.TextFormattingMode="Display"/>
+
+						<Border x:Name="SelectionIndicator"
+								VerticalAlignment="Bottom"
+								Height="2"
+								Background="{TemplateBinding BorderBrush}"
+								Visibility="Collapsed"
+								IsHitTestVisible="False"/>
+					</Grid>
+
+					<ControlTemplate.Triggers>
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="IsMouseOver" Value="True"/>
+								<Condition Property="IsSelected" Value="False"/>
+							</MultiTrigger.Conditions>
+							<Setter TargetName="HoverOverlay" Property="Opacity" Value="1"/>
+							<Setter TargetName="ContentSite" Property="Opacity" Value="0.9"/>
+						</MultiTrigger>
+						<Trigger Property="IsSelected" Value="True">
+							<Setter TargetName="SelectionIndicator" Property="Visibility" Value="Visible"/>
+							<Setter TargetName="ContentSite" Property="Opacity" Value="1"/>
+							<Setter TargetName="ContentSite" Property="md:RippleAssist.IsDisabled" Value="True"/>
+						</Trigger>
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter Property="Opacity" Value="0.38"/>
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="AnaPanelTabControl" TargetType="{x:Type TabControl}">
+		<Setter Property="Background" Value="Transparent"/>
+		<Setter Property="BorderThickness" Value="0"/>
+		<Setter Property="Padding" Value="6"/>
+		<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+		<Setter Property="VerticalContentAlignment" Value="Stretch"/>
+		<Setter Property="ItemContainerStyle" Value="{StaticResource AnaPanelTabItem}"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type TabControl}">
+					<Grid KeyboardNavigation.TabNavigation="Local" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto"/>
+							<RowDefinition Height="*"/>
+						</Grid.RowDefinitions>
+
+						<Border x:Name="HeaderBorder"
+								Grid.Row="0"
+								HorizontalAlignment="Left"
+								Background="{DynamicResource PanelBackgroundBrush}"
+								BorderBrush="#11000000"
+								BorderThickness="1,1,1,0"
+								CornerRadius="6,6,0,0"
+								SnapsToDevicePixels="True">
+							<StackPanel x:Name="HeaderPanel" Orientation="Horizontal" IsItemsHost="True" KeyboardNavigation.TabIndex="1">
+								<StackPanel.Clip>
+									<MultiBinding Converter="{StaticResource AnaTabBorderClipConverter}">
+										<Binding RelativeSource="{RelativeSource Self}" Path="ActualWidth"/>
+										<Binding RelativeSource="{RelativeSource Self}" Path="ActualHeight"/>
+										<Binding ElementName="HeaderBorder" Path="CornerRadius"/>
+										<Binding ElementName="HeaderBorder" Path="BorderThickness"/>
+									</MultiBinding>
+								</StackPanel.Clip>
+							</StackPanel>
+						</Border>
+
+						<Border x:Name="ContentPanel"
+								Grid.Row="1"
+								Background="{DynamicResource PanelBackgroundBrush}"
+								BorderBrush="#11000000"
+								BorderThickness="1"
+								CornerRadius="0,6,6,6"
+								ClipToBounds="True"
+								SnapsToDevicePixels="True"
+								Padding="{TemplateBinding Padding}">
+							<ContentPresenter x:Name="PART_SelectedContentHost"
+											  ContentSource="SelectedContent"
+											  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+						</Border>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+</ResourceDictionary>
